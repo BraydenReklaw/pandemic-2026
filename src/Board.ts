@@ -11,33 +11,29 @@ const RED = 3;
 export class Board {
     cards: CityCard[];
     cities: City[];
-    cured: Boolean[];
-    epidemicCount: number;
-    infectionRate: number[];
+    cured: Boolean[] = [false, false, false, false];
+    epidemicCount: number = 0;
+    infectionRate: number[] = [2, 2, 2, 3, 3, 4, 4];
     infectionDeck: CityCard[];
-    infectionDiscard: CityCard[];
-    infectionCubes: Record<string, number> = {};
+    infectionDiscard: CityCard[] = [];
+    infectionCubes: Record<string, number> = {
+            "blue": 24,
+            "yellow": 24,
+            "black": 24,
+            "red": 24
+        };;
     PlayerDeck: Card[];
     players: Player[];
-    infectionIndex: number;
+    infectionIndex: number = 0;
     difficulty: number;
+    gameOver: boolean = false;
+    buildRS: number = 1;
 
 
     constructor(cards: CityCard[], players: Player[], difficulty: number = 4) {
         this.cards = cards;
         this.players = players;
-        this.cured = [false, false, false, false];
-        this.epidemicCount = 0;
-        this.infectionRate = [2, 2, 2, 3, 3, 4, 4];
-        this.infectionIndex = 0;
         this.infectionDeck = [...cards];
-        this.infectionDiscard = [];
-        this.infectionCubes = {
-            "blue": 24,
-            "yellow": 24,
-            "black": 24,
-            "red": 24
-        };
         this.PlayerDeck = CardLibrary.generateEventCards();
         this.PlayerDeck = [...this.PlayerDeck, ...cards];
         this.difficulty = difficulty;
@@ -121,6 +117,16 @@ export class Board {
         }
         return city;
     }
+    
+    getPlayerCity(player: Player): City | null{
+        for (const city of this.cards) {
+            var checkCity = this.getCity(city.name)
+            if (player.name in checkCity.players) {
+                return checkCity
+            }
+        }
+        return null
+    }
 
     private getColorIndex(color: string): number {
         if (color === "blue") return BLUE;
@@ -132,13 +138,18 @@ export class Board {
 
     endGame(message: string): void {
         console.log(message);
-        process.exit(0);
+        this.gameOver = true
+    }
+
+    addInfectionCubes(color: number, amount: number): void {
+        this.infectionCubes[color] += amount
     }
 
     subtractInfectionCubes(color: string, amount: number): void {
         this.infectionCubes[color]! -= amount;
         if (this.infectionCubes[color]! <= 0) {
             this.endGame(`Infection cubes of color ${color} have run out. Game over!`);
+            this.gameOver = true
         }
     }
 
@@ -177,6 +188,17 @@ export class Board {
             [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
         }
         return shuffled;
+    }
+
+    drawCard(): Card | undefined{
+        var card = this.PlayerDeck.pop()
+        if (card) {
+            return card
+        } 
+        else {
+            this.endGame("The playerDeck is empty. you ran out of time. Game Over")
+            this.gameOver = true
+        }
     }
 
     initialize(): void {
