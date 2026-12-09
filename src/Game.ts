@@ -160,6 +160,10 @@ export class Game {
         return action
     }
 
+    discardCards(hand: Card[]): Card[] {
+        return []
+    }
+
     play() {
         console.log("Starting the game...");
         // Implement the game loop here
@@ -178,6 +182,47 @@ export class Game {
             }
 
             // draw two cards
+            var card = this.board.drawCard()
+            if (!card) {
+                this.board.endGame("The playerDeck is empty. you ran out of time. Game Over");
+                this.board.gameOver = true;
+                break;
+            }
+            if (card.name !== "Epidemic") {
+                this.currentPlayer.hand.push(card)
+            }
+            else {
+                this.board.triggerEpidemic()
+            }
+
+            var card = this.board.drawCard()
+            if (!card) {
+                this.board.endGame("The playerDeck is empty. you ran out of time. Game Over");
+                this.board.gameOver = true;
+                break;
+            }
+            if (card.name !== "Epidemic") {
+                this.currentPlayer.hand.push(card)
+            }
+            else {
+                this.board.triggerEpidemic()
+            }
+            
+
+            if (this.currentPlayer.hand.length > 7) {
+                this.currentPlayer.hand = this.discardCards(this.currentPlayer.hand)
+            }
+
+            // Infect cities
+            
+            for (let i = 0; i < this.board.infectionRate[this.board.infectionIndex]; i++) {
+                const infectedCity = this.board.infectionDeck.pop()
+                if (infectedCity) {
+                    const color = this.board.getColorIndex(infectedCity.color);
+                    this.board.infect(infectedCity, 1, color);
+                    this.board.infectionDiscard.push(infectedCity);
+                }
+            }
 
             // transition player
             playerIndex += 1

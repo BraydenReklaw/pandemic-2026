@@ -128,12 +128,38 @@ export class Board {
         return null
     }
 
-    private getColorIndex(color: string): number {
+    getColorIndex(color: string): number {
         if (color === "blue") return BLUE;
         if (color === "yellow") return YELLOW;
         if (color === "black") return BLACK;
         if (color === "red") return RED;
         throw new Error(`Unknown color "${color}"`);
+    }
+
+    triggerEpidemic(): void {
+        // increase the infection rate if it hasn't reached the maximum
+        if (this.infectionIndex < 6) {
+            this.infectionIndex += 1;
+        }
+        // infect bottom city of infection deck with 3 cubes
+        const bottomCityCard = this.infectionDeck.shift();
+        if (!bottomCityCard) {
+            throw new Error("Infection deck is empty");
+        }
+        const cityColor = this.getColorIndex(bottomCityCard.color);
+        const city = this.getCity(bottomCityCard.name);
+        var tempInfectionLevel = city.infectionLevel[cityColor]!;
+        if (city.infectionLevel[cityColor]! != 0) {
+            tempInfectionLevel = 3 - tempInfectionLevel;
+        }
+        city.infectionLevel[cityColor]! += tempInfectionLevel;
+        this.subtractInfectionCubes(bottomCityCard.color, tempInfectionLevel);
+        this.infectionDiscard.push(bottomCityCard);
+
+        // Intensify
+        this.infectionDiscard = this.shuffle(this.infectionDiscard);
+        this.infectionDeck = [...this.infectionDeck, ...this.infectionDiscard];
+        this.infectionDiscard = [];
     }
 
     endGame(message: string): void {
