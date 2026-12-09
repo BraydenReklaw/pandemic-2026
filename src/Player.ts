@@ -1,10 +1,11 @@
 import { Card } from "./Card";
+import { Role, NoRole } from "./Role";
 
 export class Player {
     name: string;
     type: number;
     hand: Card[];
-    role: number;
+    role: Role;
 
     // type: 0 is human, 1 is AI
     // role: [contingency planner, dispatcher, medic, operations expert, quarantine specialist, researcher, scientist]
@@ -13,10 +14,10 @@ export class Player {
         this.name = name;
         this.type = type;
         this.hand = [];
-        this.role = -1;
+        this.role = new NoRole();
     }
 
-    setRole(role: number) {
-        this.role = role
+    setRole(role: Role) {
+        this.role = role;
     }
 }

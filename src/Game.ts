@@ -73,15 +73,10 @@ export class Game {
             currCity.infectionLevel[color] = 0
         }
         else {
-            if (this.currentPlayer.role === 2) {
-                currCity.infectionLevel[color] = 0
-                var level = currCity.infectionLevel[color]
-                this.board.addInfectionCubes(color, level)
-            }
-            else {
-                currCity.infectionLevel[color] -= 1
-                this.board.addInfectionCubes(color, 1)
-            }
+            const cubes = currCity.infectionLevel[color]!;
+            const removed = this.currentPlayer.role.cubesRemovedByTreat(cubes, this.board.cured[color]);
+            currCity.infectionLevel[color] -= removed;
+            this.board.addInfectionCubes(color, removed);
         }
     
     }

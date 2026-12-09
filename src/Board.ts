@@ -2,6 +2,7 @@ import {Card, CityCard, EventCard} from "./Card";
 import { CardLibrary } from "./CardLibrary";
 import { City } from "./City";
 import { Player } from "./Player";
+import { assignRoles } from "./Role";
 
 const BLUE = 0;
 const YELLOW = 1;
@@ -22,7 +23,8 @@ export class Board {
             "black": 24,
             "red": 24
         };;
-    PlayerDeck: Card[];
+    playerDeck: Card[];
+    playerDiscard: Card[] = [];
     players: Player[];
     infectionIndex: number = 0;
     difficulty: number;
@@ -34,8 +36,8 @@ export class Board {
         this.cards = cards;
         this.players = players;
         this.infectionDeck = [...cards];
-        this.PlayerDeck = CardLibrary.generateEventCards();
-        this.PlayerDeck = [...this.PlayerDeck, ...cards];
+        this.playerDeck = CardLibrary.generateEventCards();
+        this.playerDeck = [...this.playerDeck, ...cards];
         this.difficulty = difficulty;
         const adjacency: Record<string, string[]> = {
             "San Francisco": ["Chicago", "Los Angeles", "Tokyo", "Manila"],
@@ -228,7 +230,7 @@ export class Board {
     }
 
     drawCard(): Card | undefined{
-        var card = this.PlayerDeck.pop()
+        var card = this.playerDeck.pop()
         if (card) {
             return card
         } 
@@ -239,11 +241,11 @@ export class Board {
     }
 
     initialize(): void {
+        assignRoles(this.players)
         const atlanta = this.cities.find((city) => city.name === "Atlanta");
         atlanta!.researchStation = true;
+
         // set up initial infection levels for cities
-
-
         this.infectionDeck = this.shuffle(this.infectionDeck);
         for (var i = 3; i > 0; i--) {
             for (var j = 0; j < 3; j++) {
@@ -255,16 +257,16 @@ export class Board {
         }
 
         // set up player deck and deal hands to players
-        this.PlayerDeck = this.shuffle(this.PlayerDeck);
+        this.playerDeck = this.shuffle(this.playerDeck);
         // console.log("Player Deck after shuffle:", this.PlayerDeck.map(card => card.name));
         for (const player of this.players) {
-            player.hand.push(this.PlayerDeck.pop()!);
-            player.hand.push(this.PlayerDeck.pop()!);
+            player.hand.push(this.playerDeck.pop()!);
+            player.hand.push(this.playerDeck.pop()!);
             if (this.players.length === 2) {
-                player.hand.push(this.PlayerDeck.pop()!);
-                player.hand.push(this.PlayerDeck.pop()!);
+                player.hand.push(this.playerDeck.pop()!);
+                player.hand.push(this.playerDeck.pop()!);
             } else if (this.players.length === 3) {
-                player.hand.push(this.PlayerDeck.pop()!);
+                player.hand.push(this.playerDeck.pop()!);
             }
         }
 
@@ -277,17 +279,17 @@ export class Board {
             epidemicDeck.push(deck);
         }
 
-        while (this.PlayerDeck.length > 0) {
+        while (this.playerDeck.length > 0) {
             for (let i = 0; i < epidemicDeck.length; i++) {
-                if (this.PlayerDeck.length === 0) {
+                if (this.playerDeck.length === 0) {
                     break;
                 }
-                epidemicDeck[i]!.push(this.PlayerDeck.pop()!);
+                epidemicDeck[i]!.push(this.playerDeck.pop()!);
             }
         }
         for (let i = 0; i < epidemicDeck.length; i++) {
             epidemicDeck[i] = this.shuffle(epidemicDeck[i]!);
         }
-        this.PlayerDeck = epidemicDeck.flat();
+        this.playerDeck = epidemicDeck.flat();
     }
 }

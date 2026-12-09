@@ -17,7 +17,7 @@ async function main() {
     console.log(board.infectionDeck)
     // console.log(board.infectionDeck.length)
     console.log(board.players[0]!.hand)
-    console.log(board.PlayerDeck)
+    console.log(board.playerDeck)
     const game = new Game(board);
     game.play();
 }
