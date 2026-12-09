@@ -136,6 +136,17 @@ export class Board {
         throw new Error(`Unknown color "${color}"`);
     }
 
+    infectCities(): void {
+        for (let i = 0; i < this.infectionRate[this.infectionIndex]; i++) {
+            const infectedCity = this.infectionDeck.pop();
+            if (infectedCity) {
+                const color = this.getColorIndex(infectedCity.color);
+                this.infect(infectedCity, 1, color);
+                this.infectionDiscard.push(infectedCity);
+            }
+        }
+    }
+
     triggerEpidemic(): void {
         // increase the infection rate if it hasn't reached the maximum
         if (this.infectionIndex < 6) {

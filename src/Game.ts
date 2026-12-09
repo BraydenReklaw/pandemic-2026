@@ -215,14 +215,7 @@ export class Game {
 
             // Infect cities
             
-            for (let i = 0; i < this.board.infectionRate[this.board.infectionIndex]; i++) {
-                const infectedCity = this.board.infectionDeck.pop()
-                if (infectedCity) {
-                    const color = this.board.getColorIndex(infectedCity.color);
-                    this.board.infect(infectedCity, 1, color);
-                    this.board.infectionDiscard.push(infectedCity);
-                }
-            }
+            this.board.infectCities()
 
             // transition player
             playerIndex += 1
